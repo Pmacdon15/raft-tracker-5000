@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import type { z } from "zod";
 import { schemaAddRaft } from "./zod/schmeas";
 import { User } from "@auth/core/types";
 
@@ -51,7 +52,7 @@ export async function fetchTrips(tripCurrent: boolean, currentPage: number) {
 }
 
 export async function addRaftToWaterDB(
-  validatedFields: typeof schemaAddRaft._type,
+  validatedFields: z.infer<typeof schemaAddRaft>,
   email: string | null | undefined
 ) {
   const sql = neon(`${process.env.DATABASE_URL}`);
