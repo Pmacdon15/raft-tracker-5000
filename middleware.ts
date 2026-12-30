@@ -12,7 +12,6 @@ const rateLimit = (limit: number, interval: number) => {
         }
 
         const identifier = auth?.user?.email + req.headers.get('x-forwarded-for')?.split(',')[0] || '127.0.0.1';
-        console.log("identifier:", identifier)
         if (!requests.has(identifier)) {
             requests.set(identifier, { count: 0, firstRequest: Date.now() });
         }
@@ -42,7 +41,8 @@ const adminRoutes = [
 const employeeRoutes = [
     "/on-the-water",
     "/api/on-the-water",
-    "/api/search-trips"
+    "/api/search-trips",
+    "/api/checkfront"
 ]
 
 export default auth(async (req) => {

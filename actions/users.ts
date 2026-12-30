@@ -1,10 +1,16 @@
 'use server'
 import { toggleAdminDB, toggleEmployeeDB } from "@/lib/utils/db";
+import { requireRole } from "@/lib/utils/auth-guard";
+import { schemaUserEmail } from "@/lib/utils/zod/schmeas";
 
 export async function toggleAdmin(email: string) {
+    await requireRole("admin");
+
+    const validatedFields = schemaUserEmail.safeParse({ email });
+    if (!validatedFields.success) throw new Error("Invalid data");
 
     try {
-        const [result] = await toggleAdminDB(email)
+        const [result] = await toggleAdminDB(validatedFields.data.email)
 
         if (!result) throw new Error('Failed to toggle admin status');
 
@@ -16,9 +22,13 @@ export async function toggleAdmin(email: string) {
 }
 
 export async function toggleEmployee(email: string) {
+    await requireRole("admin");
+
+    const validatedFields = schemaUserEmail.safeParse({ email });
+    if (!validatedFields.success) throw new Error("Invalid data");
 
     try {
-        const [result] = await toggleEmployeeDB(email)
+        const [result] = await toggleEmployeeDB(validatedFields.data.email)
 
         if (!result) throw new Error('Failed to toggle employee status');
 
