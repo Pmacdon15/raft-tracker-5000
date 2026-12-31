@@ -1,13 +1,11 @@
 'use server'
-import { auth } from "@/auth";
 import { addRaftToWaterDB, removeRaftFromWater } from "@/lib/utils/db";
+import { requireRole } from "@/lib/utils/auth-guard";
 import { schemaAddRaft, schemaRemoveRaft } from "@/lib/utils/zod/schmeas";
-import { neon } from "@neondatabase/serverless";
 
 
 export async function addRaftToWater(formData: FormData) {
-    const session = await auth();
-    const email = session?.user.email;
+    const email = await requireRole("employee");
 
     const validatedFields = schemaAddRaft.safeParse({
         guestName: formData.get("guest-name"),
@@ -30,15 +28,13 @@ export async function addRaftToWater(formData: FormData) {
 }
 
 export async function addRemoveRaftFromWater(raftOnWaterId: number) {
-    const session = await auth();
-    const email = session?.user.email;
+    const email = await requireRole("employee");
 
     const validatedFields = schemaRemoveRaft.safeParse({ raftOnWaterId: raftOnWaterId });
 
     if (!validatedFields.success) throw new Error("Invalid data");
 
     try {
-        const sql = neon(`${ process.env.DATABASE_URL } `);
         const [result] = await removeRaftFromWater(validatedFields.data.raftOnWaterId, email)
 
         if (!result) throw new Error('Failed to mark raft as arrived');
